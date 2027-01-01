@@ -1,0 +1,96 @@
+/* ui-spec のデザイントークン（2026-12-28）。数値はここだけに書き、画面の CSS は var(--…) だけを使う。
+   決め方の理由と出典は同じフォルダの SKILL.md。check.py が、ここ以外の生の数値を見張る。 */
+:root {
+  /* ── 余白: 4 の倍数の 1 本だけ（2・6・10 は使わない）。名前の数字 × 4 = px ── */
+  --sp-0: 0;
+  --sp-1: 4px;   /* 部品の中だけ（アイコンと文字のすき間など） */
+  --sp-2: 8px;   /* 関係の近いもののあいだ */
+  --sp-3: 12px;  /* 部品の中だけ */
+  --sp-4: 16px;  /* 既定。狭い画面の外側の余白 */
+  --sp-5: 20px;  /* 部品の中だけ */
+  --sp-6: 24px;  /* まとまりとまとまりのあいだ。中くらい以上の画面の外側の余白 */
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px; /* 節と節のあいだ */
+  --sp-16: 64px;
+  --sp-20: 80px;
+  --sp-24: 96px;
+
+  /* ── 文字: Apple の Dynamic Type（iOS の既定 Large）の大きさ。行の高さは 4 の倍数に寄せた ── */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --t-large-title: 2.125rem;  --lh-large-title: 2.5rem;   /* 34 / 40（Apple 41） */
+  --t-title1: 1.75rem;        --lh-title1: 2.25rem;       /* 28 / 36（Apple 34） */
+  --t-title2: 1.375rem;       --lh-title2: 1.75rem;       /* 22 / 28 */
+  --t-title3: 1.25rem;        --lh-title3: 1.5rem;        /* 20 / 24（Apple 25） */
+  --t-headline: 1.0625rem;    --lh-headline: 1.5rem;      /* 17 / 24 太字 600 */
+  --t-body: 1.0625rem;        --lh-body: 1.5rem;          /* 17 / 24（Apple 22）。長い日本語の文は --lh-prose */
+  --lh-prose: 1.75rem;                                    /* 17 / 28（日本語の本文） */
+  --t-callout: 1rem;          --lh-callout: 1.5rem;       /* 16 / 24 */
+  --t-subhead: 0.9375rem;     --lh-subhead: 1.25rem;      /* 15 / 20 */
+  --t-footnote: 0.8125rem;    --lh-footnote: 1.25rem;     /* 13 / 20 */
+  --t-caption: 0.75rem;       --lh-caption: 1rem;         /* 12 / 16 */
+  --t-caption2: 0.6875rem;    --lh-caption2: 1rem;        /* 11 / 16。これより小さくしない */
+  --w-regular: 400; --w-semibold: 600; --w-bold: 700;
+  --measure: 40em;  /* 文の 1 行の長さの上限（和文で約 40 字） */
+
+  /* ── 大きさ ── */
+  --target: 44px;        /* 押せるものの最小（Apple）。見た目が小さくても押せる範囲はこれ以上 */
+  --control-h: 44px;     /* ボタン・入力欄の高さ */
+  --control-h-dense: 32px; /* マウスの画面（pointer: fine）だけ */
+  --icon-s: 16px; --icon-m: 20px; --icon-l: 24px;
+  --stroke: 1px;         /* 線の太さ（余白ではない） */
+  --focus-w: 2px;
+  --r-s: 4px; --r-m: 8px; --r-l: 12px; --r-xl: 16px; --r-full: 999px;
+
+  /* ── 画面の幅: Material 3 の 5 段階（Apple の compact / regular にも重なる） ── */
+  /* compact <600 / medium 600–839 / expanded 840–1199 / large 1200–1599 / xlarge ≥1600 。CSS 変数はメディアクエリに使えないので、数値は SKILL.md と各 @media に書く */
+  --cols: 4;  --margin: var(--sp-4); --gutter: var(--sp-4);
+  --max-w: 1200px;
+  --dialog-w: 480px;
+
+  /* ── 動き ── */
+  --dur-fast: 150ms; --dur: 250ms; --ease: cubic-bezier(.2,0,0,1);
+
+  /* ── 色（明るい画面）。組み合わせのコントラストは check.py が測る ── */
+  color-scheme: light dark;
+  --c-bg: #F2F2F7;          /* 画面の地（Apple の grouped background） */
+  --c-surface: #FFFFFF;     /* カード・表・入力欄 */
+  --c-text: #1C1C1E;
+  --c-text-2: #636366;      /* 補足の文字 */
+  --c-accent: #0066CC;      /* 押せるもの・リンク（systemBlue #007AFF は白地で 4.0:1 しかないので使わない） */
+  --c-on-accent: #FFFFFF;
+  --c-danger: #C4001A;
+  --c-success: #1F7A35;
+  --c-warning-bg: #FFF4D6; --c-warning-text: #6B4A00;
+  --c-separator: #E5E5EA;   /* 飾りの区切り線（意味を持たせない） */
+  --c-border-control: #8A8A8E; /* 入力欄・チェックの枠（地に対して 3:1 以上） */
+  --c-focus: #0066CC;
+  --c-scrim: rgb(0 0 0 / .4); /* ダイアログの後ろを暗くする幕 */
+  --c-knob: #FFFFFF;          /* スイッチのつまみ（明暗どちらも白。Apple と同じ） */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .08), 0 1px 4px rgb(0 0 0 / .06);
+  --shadow-2: 0 4px 16px rgb(0 0 0 / .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: #000000;
+    --c-surface: #1C1C1E;
+    --c-text: #F2F2F7;
+    --c-text-2: #AEAEB2;
+    --c-accent: #4DA3FF;
+    --c-on-accent: #000000;
+    --c-danger: #FF6B6B;
+    --c-success: #4CD27A;
+    --c-warning-bg: #3A2E00; --c-warning-text: #FFD966;
+    --c-separator: #38383A;
+    --c-border-control: #8E8E93;
+    --c-focus: #4DA3FF;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / .6);
+    --shadow-2: 0 4px 16px rgb(0 0 0 / .7);
+  }
+}
+@media (min-width: 600px)  { :root { --cols: 8;  --margin: var(--sp-6); --gutter: var(--sp-6); } }
+@media (min-width: 840px)  { :root { --cols: 12; } }
+@media (min-width: 1200px) { :root { --margin: var(--sp-8); } }
+@media (pointer: fine) and (min-width: 840px) { :root { --control-h: var(--control-h-dense); } }
+@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 0ms; --dur: 0ms; } }

@@ -1,589 +1,215 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ハルキ</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小野 陽輝</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  /* 骨組みは ui-spec（tokens.css の段だけ）。色は場の式が決める */
+  html,body{margin:0;background:#eef6f7;overscroll-behavior:none;color:#1d4a57;font-family:var(--font);
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  /* fixed にしない: iOS 26 の Safari は fixed の中身を下の操作帯の下に描かない。高さは帯の下まで含む lvh */
+  canvas{position:absolute;top:0;left:0;width:100vw;height:calc(100lvh + var(--lift));touch-action:none}
+  /* iOS の Safari は、ページが少し送られているときだけ、上の時計の帯の下にも中身を描く。だから少し背を高くして、開いたら少し送る */
+  :root{--lift:96px} body{min-height:calc(100lvh + var(--lift))}
+  .serif{font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
 
-        body {
-            font-family: 'Georgia', 'Times', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-            /* background: url('./assets/DSC_1048.JPG') no-repeat center center fixed; */
-            background-size: cover;
-            color: #2a2a2a;
-            line-height: 1.7;
-            overflow-x: hidden;
-            font-weight: 400;
-        }
+  /* 浮き出る言葉。押せる範囲は 44 以上 */
+  .w{position:fixed;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;letter-spacing:.08em;
+    min-height:var(--target);display:flex;align-items:center;padding:0 var(--sp-2);
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;text-shadow:0 0 var(--sp-3) rgba(255,255,255,.9),0 0 var(--sp-1) rgba(255,255,255,.9);transition:opacity var(--dur) var(--ease)}
+  .w.job{font-size:var(--t-subhead);line-height:var(--lh-subhead)}
+  .w.work{font-size:var(--t-title3);line-height:var(--lh-title3)}
+  .w.on{pointer-events:auto;cursor:pointer;animation:beat 2.4s ease-in-out infinite}
+  @keyframes beat{50%{letter-spacing:.14em;text-shadow:0 0 var(--sp-6) #fff,0 0 var(--sp-2) rgba(120,200,220,.9)}}
 
-        /* 微細な虫の音のような動きのアニメーション */
-        .nature-particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: -1;
-        }
+  /* 名前（左上）とリンク（右下）。外側の余白は compact 16・それ以上 24 */
+  #name{position:fixed;left:var(--sp-4);top:max(var(--sp-6),env(safe-area-inset-top));display:flex;flex-direction:column;gap:var(--sp-1);
+    opacity:0;pointer-events:none;transition:opacity 1.2s var(--ease)}
+  #name b{font:400 var(--t-headline)/var(--lh-headline) "Hiragino Mincho ProN",serif;letter-spacing:.2em}
+  #name small{font-size:var(--t-caption2);line-height:var(--lh-caption2);letter-spacing:.35em;color:#3d6470}
+  #sns{position:fixed;right:var(--sp-2);bottom:max(var(--sp-2),env(safe-area-inset-bottom));display:flex;gap:var(--sp-2);opacity:0;transition:opacity 1.2s var(--ease)}
+  #sns a{min-width:var(--target);min-height:var(--target);display:flex;align-items:center;justify-content:center;padding:0 var(--sp-2);
+    font-size:var(--t-footnote);line-height:var(--lh-footnote);letter-spacing:.12em;color:#2c5866;text-decoration:none}
+  #why{position:fixed;left:var(--sp-4);bottom:max(var(--sp-4),env(safe-area-inset-bottom));font-size:var(--t-caption2);line-height:var(--lh-caption2);color:#3d6470;white-space:pre;pointer-events:none}
 
-        .particle {
-            position: absolute;
-            width: 3px;
-            height: 3px;
-            background: #ffd700;
-            border-radius: 50%;
-            animation: firefly 15s infinite ease-in-out;
-            box-shadow: 0 0 6px #ffd700, 0 0 12px #ffd700, 0 0 18px #ffd700;
-        }
-
-        @keyframes firefly {
-            0% {
-                transform: translateX(0px) translateY(100vh);
-                opacity: 0;
-            }
-            5% {
-                opacity: 1;
-            }
-            25% {
-                transform: translateX(200px) translateY(70vh);
-                opacity: 0.8;
-            }
-            50% {
-                transform: translateX(-100px) translateY(40vh);
-                opacity: 1;
-            }
-            75% {
-                transform: translateX(150px) translateY(20vh);
-                opacity: 0.6;
-            }
-            95% {
-                opacity: 1;
-            }
-            100% {
-                transform: translateX(0px) translateY(-10vh);
-                opacity: 0;
-            }
-        }
-
-        /* メインコンテナ */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 60px 20px;
-        }
-
-        /* ヘッダー */
-        .header {
-            text-align: center;
-            margin-bottom: 80px;
-            opacity: 0;
-            animation: fadeInUp 1.5s ease forwards;
-        }
-
-        .name {
-            font-size: 2.8rem;
-            font-weight: 400;
-            color: #333;
-            margin-bottom: 25px;
-            letter-spacing: 0.02em;
-            font-family: 'Georgia', 'Times', serif;
-        }
-
-        .bio {
-            font-size: 1.1rem;
-            color: #444;
-            max-width: 520px;
-            margin: 0 auto;
-            line-height: 1.8;
-            font-weight: 400;
-        }
-
-        .profile-image {
-            max-width: 600px;
-            width: 100%;
-            height: auto;
-            border-radius: 8px;
-            margin: 20px 0;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        /* リアルタイム活動セクション */
-        .real-time-section {
-            margin-bottom: 80px;
-            opacity: 0;
-            animation: fadeInUp 1.5s ease 0.3s forwards;
-        }
-
-        .section-title {
-            font-size: 1.5rem;
-            color: #333;
-            margin-bottom: 45px;
-            font-weight: 400;
-            letter-spacing: 0.01em;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-            padding-bottom: 12px;
-        }
-
-        .activity-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-        }
-
-        .activity-card {
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 8px;
-            padding: 32px;
-            backdrop-filter: blur(15px);
-            border: 1px solid rgba(0, 0, 0, 0.06);
-            transition: all 0.4s ease;
-            position: relative;
-            overflow: hidden;
-            cursor: pointer;
-        }
-
-        .activity-card::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(45deg, transparent, rgba(0, 0, 0, 0.01), transparent);
-            transform: rotate(45deg);
-            animation: shimmer 6s ease-in-out infinite;
-        }
-
-        @keyframes shimmer {
-            0%, 100% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
-            50% { transform: translateX(100%) translateY(100%) rotate(45deg); }
-        }
-
-        .activity-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
-            background: rgba(255, 255, 255, 0.92);
-        }
-
-        .activity-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .activity-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            margin-right: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-        }
-
-        .github-icon { background: #181717; color: white; }
-        .zenn-icon { background: #3EA8FF; color: white; }
-        .youtube-icon { background: #FF0000; color: white; }
-        .note-icon { background: #41C9B4; color: white; }
-        .x-icon { background: #000000; color: white; }
-
-        .activity-title {
-            font-size: 1.15rem;
-            color: #333;
-            font-weight: 500;
-            letter-spacing: 0.005em;
-        }
-
-        .activity-subtitle {
-            color: #666;
-            font-size: 0.9rem;
-            font-weight: 400;
-        }
-
-        .activity-content {
-            color: #444;
-            line-height: 1.7;
-            font-weight: 400;
-        }
-
-        .last-updated {
-            margin-top: 18px;
-            font-size: 0.8rem;
-            color: #777;
-            opacity: 0.9;
-            font-weight: 400;
-        }
-
-        /* プロジェクトセクション削除 */
-
-        /* フッター */
-        .footer {
-            text-align: center;
-            padding: 55px 0;
-            color: #555;
-            border-top: 1px solid rgba(0, 0, 0, 0.06);
-            opacity: 0;
-            animation: fadeInUp 1.5s ease 0.6s forwards;
-            font-weight: 400;
-        }
-
-        /* アニメーション */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* レスポンシブ */
-        /* 音の波紋エフェクト */
-        .sound-ripple {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            width: 4px;
-            height: 4px;
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-            animation: ripple 8s infinite ease-out;
-            pointer-events: none;
-            z-index: -1;
-        }
-
-        @keyframes ripple {
-            0% {
-                width: 4px;
-                height: 4px;
-                opacity: 0.8;
-            }
-            50% {
-                width: 200px;
-                height: 200px;
-                opacity: 0.2;
-            }
-            100% {
-                width: 400px;
-                height: 400px;
-                opacity: 0;
-            }
-        }
-        /* 音の表現のためのオーディオコントロール */
-        .audio-control {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid rgba(0, 0, 0, 0.1);
-            border-radius: 50px;
-            padding: 12px 18px;
-            backdrop-filter: blur(20px);
-            font-size: 0.75rem;
-            color: #666;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            z-index: 1000;
-            font-family: 'Helvetica Neue', Arial, sans-serif;
-            font-weight: 300;
-            letter-spacing: 0.02em;
-        }
-
-        .audio-control:hover {
-            background: rgba(255, 255, 255, 1);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        /* 微細な脈動アニメーション */
-        .pulse-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at center, transparent 0%, rgba(0, 0, 0, 0.01) 100%);
-            animation: pulse 12s ease-in-out infinite;
-            pointer-events: none;
-            z-index: -2;
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                opacity: 0.3;
-                transform: scale(1);
-            }
-            50% {
-                opacity: 0.6;
-                transform: scale(1.02);
-            }
-        }
-          .name {
-              font-size: 2.5rem;
-          }
-          
-          .profile-image {
-              max-width: 90%;
-              margin: 15px 0;
-          }
-          
-          .activity-grid {
-              grid-template-columns: 1fr;
-          }
-          
-          .container {
-              padding: 40px 15px;
-          }
-    </style>
+  /* 説明: 言葉の位置からにじんで開く。中の間は親の gap だけで付ける */
+  #card{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;
+    background:radial-gradient(circle at var(--x) var(--y),rgba(244,250,251,.99) 0%,rgba(244,250,251,.98) var(--r),rgba(244,250,251,0) calc(var(--r) + 18%));
+    --r:0%;transition:--r .9s var(--ease)}
+  #card.open{--r:140%;pointer-events:auto}
+  #card:not(.open) .x{visibility:hidden}
+  @property --r{syntax:"<percentage>";inherits:false;initial-value:0%}
+  #card .in{overscroll-behavior:contain;width:min(var(--measure),100%);max-height:100dvh;overflow:auto;box-sizing:border-box;
+    padding:var(--sp-20) var(--sp-4) max(var(--sp-8),env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:var(--sp-6);opacity:0;transform:translateY(var(--sp-4));transition:opacity var(--dur) .35s,transform var(--dur) .35s}
+  #card.open .in{opacity:1;transform:none}
+  #card .media{aspect-ratio:4/3;border-radius:var(--r-m);overflow:hidden;background:linear-gradient(135deg,#d9eef2,#cfe7e3);display:grid;place-items:center;
+    font-size:var(--t-footnote);line-height:var(--lh-footnote);color:#2c5866}
+  #card .media iframe{width:100%;height:100%;border:0;pointer-events:none}
+  #card .media img{width:100%;height:100%;object-fit:cover;display:block}
+  #card .media img.fit{box-sizing:border-box;object-fit:contain;background:#dfeef2;padding:var(--sp-4)}
+  /* 2 枚がゆっくり入れ替わる（庭は版ごとに姿が変わる、を見せる） */
+  .fade{position:relative;width:100%;height:100%}
+  .fade img{position:absolute;inset:0;animation:fade 8s ease-in-out infinite}
+  .fade img:nth-child(2){animation-delay:-4s}
+  @keyframes fade{0%,40%{opacity:1}50%,90%{opacity:0}100%{opacity:1}}
+  /* ゆっくり寄る（夜空を見上げている感じ） */
+  .drift{animation:drift 14s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:scale(1)}to{transform:scale(1.12) translate(-2%,1%)}}
+  #card .media svg{width:100%;height:100%;display:block}
+  /* 札: 種類はアイコン＋短い語で */
+  #card svg.po{cursor:pointer}
+  #card svg.po .po-body{transform-origin:200px 230px;transform-box:view-box}
+  #card svg.po.hop .po-body{animation:hop .45s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes hop{0%{transform:translateY(0) scale(1,1)}30%{transform:translateY(0) scale(1.08,.9)}60%{transform:translateY(-28px) scale(.95,1.06)}100%{transform:translateY(0) scale(1,1)}}
+  /* 言葉「ぽっちゃん」が浮かぶと、そばに小さな本人が顔を出す */
+  .w .mini{position:absolute;left:0;bottom:100%;width:var(--sp-8);height:var(--sp-8);pointer-events:none;opacity:0;transform:translateY(var(--sp-2));transition:opacity var(--dur) ease,transform var(--dur) ease}
+  .w.on .mini{opacity:1;transform:translateY(0)}
+  .mini svg{width:100%;height:100%;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-3px)}}
+  #card .chips{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+  #card .chips span{display:inline-flex;align-items:center;gap:var(--sp-1);padding:var(--sp-1) var(--sp-3);border-radius:var(--r-full);
+    background:rgba(40,128,176,.1);font-size:var(--t-footnote);line-height:var(--lh-footnote);color:#1d4a57}
+  #card .head{display:flex;flex-direction:column;gap:var(--sp-2)}
+  #card h3{margin:0;font:400 var(--t-title2)/var(--lh-title2) "Hiragino Mincho ProN",serif;letter-spacing:.08em}
+  #card .sub{font-size:var(--t-footnote);line-height:var(--lh-footnote);letter-spacing:.08em;color:#3d6470}
+  #card .body{display:flex;flex-direction:column;gap:var(--sp-4)}
+  #card p{margin:0;font-size:var(--t-body);line-height:var(--lh-prose)}
+  #card .go{align-self:flex-start;min-height:var(--target);display:flex;align-items:center;font-size:var(--t-callout);line-height:var(--lh-callout);color:#0f5e73;text-decoration:underline;text-underline-offset:var(--sp-1)}
+  #card .x{position:absolute;right:var(--sp-2);top:max(var(--sp-2),env(safe-area-inset-top));width:var(--target);height:var(--target);font-size:var(--t-title2);color:#2c5866;background:none;border:0;padding:0;cursor:pointer}
+  @media (min-width:600px){ #name{left:var(--sp-6)} #card .in{padding-left:var(--sp-6);padding-right:var(--sp-6)} }
+  body:has(#card.open) :is(#name,#sns,#why,.w){visibility:hidden} /* 説明の裏で透けないように */
+  :focus-visible{outline:2px solid #0066CC;outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){ .mini svg,#card svg.po.hop .po-body,.w.on,.fade img,.drift,#card svg *{animation:none!important} #card,#card .in{transition:none} }
+</style>
 </head>
 <body>
-    <!-- 自然の粒子アニメーション -->
-    <div class="nature-particles" id="particles"></div>
-    
-    <!-- 音の波紋エフェクト -->
-    <div class="sound-ripple" style="animation-delay: 0s;"></div>
-    <div class="sound-ripple" style="animation-delay: 2s;"></div>
-    <div class="sound-ripple" style="animation-delay: 4s;"></div>
-    
-    <!-- 微細な脈動オーバーレイ -->
-    <div class="pulse-overlay"></div>
+<canvas id="c"></canvas>
+<div id="name"><b>小野 陽輝</b><small>HARUKI ONO</small></div>
+<div id="sns"><a href="https://www.youtube.com/@harukikkily3808">YouTube</a><a href="https://github.com/gokipon">GitHub</a><a href="https://x.com/donpontyaka">X</a></div>
+<div id="why"></div>
+<div id="card"><button class="x" aria-label="閉じる">×</button><div class="in"></div></div>
+<script>
+"use strict";
+// 関係の場: M(x) = V(x) · A(x)。V は見る人、A は作者。どちらも同じ式 F で、1 つの入力は 1 つの性質だけを動かす
+//   F(x,t) = exp(-|x-μ|²/2σ²) · (1 + α sin(k|x-μ| - ωt))
+const q = new URLSearchParams(location.search);
+const num = (k, d) => (q.has(k) ? +q.get(k) : d);
+const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967295; };
 
-    <div class="container">
-        <!-- ヘッダー -->
-        <header class="header">
-            <img src="./assets/DSC_1048.JPG" alt="小野陽輝" class="profile-image">
-            <h1 class="name">小野 陽輝</h1>
-            <p class="bio">
-                システム開発と音楽表現を通じて、<br>
-                新たな体験を探求している。<br>
-                意図を排除し、ありのままを伝える場所。
-            </p>
-        </header>
+// ── 見る人の入力 ──
+const visits = num("visits", (() => { try { const n = +(localStorage.getItem("v") || 0) + 1; localStorage.setItem("v", n); return n; } catch { return 1; } })());
+const hour = num("hour", new Date().getHours() + new Date().getMinutes() / 60);
+const from = q.get("from") || (document.referrer.includes("x.com") || document.referrer.includes("t.co") ? "x" : document.referrer.includes("youtube") ? "youtube" : "direct");
+const touch = q.has("device") ? q.get("device") === "touch" : matchMedia("(pointer:coarse)").matches;
+// ── 作者の入力（公開では data/author.json から。関門を通った 0〜1 の数と、その日の言葉だけ）──
+const author = { pulse: num("pulse", 0.7), calm: num("calm", 0.5), energy: num("energy", 0.5), words: q.get("words") || "削られる・あわいの揺れ・潜る", version: num("version", 19) };
 
-        <!-- リアルタイム活動セクション -->
-        <section class="real-time-section">
-            <h2 class="section-title">Activity</h2>
-            <div class="activity-grid">
-                <!-- GitHub -->
-                <div class="activity-card" onclick="openLink('https://github.com/gokipon')">
-                    <div class="activity-header">
-                        <div class="activity-icon github-icon">⚡</div>
-                        <div>
-                            <div class="activity-title">GitHub</div>
-                            <div class="activity-subtitle">システム開発</div>
-                        </div>
-                    </div>
-                    <div class="activity-content">
-                        日々のコードとプロジェクトの軌跡。実験的なアイデアから実用的なツールまで、開発の過程を記録。
-                    </div>
-                    <div class="last-updated">継続的に更新</div>
-                </div>
+// 入口 → 文脈 ctx（0 = 仕事の文脈、1 = 遊びの文脈）。ctx が動かすのは「色の雰囲気」だけ
+const CTX = { biz: 0, linkedin: 0, card: 0.35, direct: 0.5, x: 0.75, youtube: 0.85, instagram: 1 };
+const ctx = num("ctx", CTX[from] ?? (document.referrer.includes("instagram") ? 1 : document.referrer.includes("linkedin") ? 0 : 0.5));
+// その人の種（名刺のリンクに付ける。なければ初回に作って手元に残す）→ 見る人の場の横の位置
+const seed = q.get("s") || (() => { try { let s = localStorage.getItem("s"); if (!s) { s = Math.random().toString(36).slice(2, 8); localStorage.setItem("s", s); } return s; } catch { return "x"; } })();
+// 色: 地はどちらも明るい。仕事は澄んだ青寄りでくっきり、遊びは青緑が濃くにじむ
+const mix = (a, b, u) => a.map((x, i) => x + (b[i] - x) * u);
+const PAL = { bg: mix([244, 249, 251], [224, 242, 241], ctx), ink: mix([40, 128, 176], [24, 150, 150], ctx), ink2: mix([70, 150, 200], [60, 110, 200], ctx), text: mix([22, 62, 84], [30, 92, 98], ctx), gamma: 0.9 - 0.35 * ctx, amt: 0.55 + 0.4 * ctx };
+document.body.style.background = `rgb(${PAL.bg.map(Math.round)})`; document.body.style.color = `rgb(${PAL.text.map(Math.round)})`;
+const dayY = (h) => 0.5 - 0.34 * Math.cos((2 * Math.PI * (h - 14)) / 24);  // 14 時がいちばん上、2 時がいちばん下
+const V = { mx: 0.2 + 0.6 * hash(seed), my: dayY(hour), s: Math.min(0.42, 0.16 + 0.07 * Math.log2(1 + visits)), k: touch ? 16 : 34, w: 0.6 };
+const A = {}; const setA = () => Object.assign(A, { mx: 0.2 + 0.6 * hash(author.words), my: 0.15 + 0.7 * (1 - author.pulse), s: 0.16 + 0.22 * author.calm, k: 12 + (author.version % 7) * 4, w: 0.3 + 1.4 * author.energy }); setA();
+// 作者の拍は、庭と一緒に 1 日 2 回書き出される data/author.json（同じサイトの /garden/）。URL の値があればそちらを優先（試し用）
+fetch("/garden/data/author.json", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).then((a) => {
+  if (!a) return;
+  for (const k of ["pulse", "calm", "energy", "version"]) if (!q.has(k) && typeof a[k] === "number") author[k] = a[k];
+  if (!q.has("words") && typeof a.words === "string" && a.words) author.words = a.words;
+  setA();
+}).catch(() => {});
+const ALPHA = 0.35, NORM = (1 + ALPHA) ** 2;
+let aim = null, speed = 0, touched = false;  // 指: V の中心を引き寄せる。触れ方の速さは V の ω だけを動かす
 
-                <!-- Zenn -->
-                <div class="activity-card" onclick="openLink('https://zenn.dev/harue')">
-                    <div class="activity-header">
-                        <div class="activity-icon zenn-icon">📝</div>
-                        <div>
-                            <div class="activity-title">Zenn</div>
-                            <div class="activity-subtitle">技術・思考</div>
-                        </div>
-                    </div>
-                    <div class="activity-content">
-                        技術的発見の記録。開発プロセスで得た知見を整理。
-                    </div>
-                    <div class="last-updated">不定期更新</div>
-                </div>
+function F(p, x, y, t, asp) {
+  const dx = (x - p.mx) * asp, dy = y - p.my, r = Math.hypot(dx, dy);
+  return Math.exp(-(r * r) / (2 * p.s * p.s)) * (1 + ALPHA * Math.sin(p.k * r * 6.283 - p.w * t));
+}
+const M = (x, y, t, asp) => (F(V, x, y, t, asp) * F(A, x, y, t, asp)) / NORM;
 
-                <!-- YouTube -->
-                <div class="activity-card" onclick="openLink('https://www.youtube.com/@harukikkily3808')">
-                    <div class="activity-header">
-                        <div class="activity-icon youtube-icon">🎵</div>
-                        <div>
-                            <div class="activity-title">YouTube</div>
-                            <div class="activity-subtitle">音楽</div>
-                        </div>
-                    </div>
-                    <div class="activity-content">
-                        音楽表現と演奏の記録。環境音やライブ演奏の様子。
-                    </div>
-                    <div class="last-updated">月1頻度で更新</div>
-                </div>
+// 言葉: 上（昼の側）に仕事、下（夜の側）に作品。濃さは、その場所の M
+const WORDS = [
+  ["job", 0.34, 0.22, "2022 年、大分から浜松へ", { sub: "2022 —", media: `<svg viewBox="0 0 400 300" aria-label="大分から浜松への線"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#7fb8d6"/><stop offset="1" stop-color="#3aa6a0"/></linearGradient></defs><path id="route" d="M70 215 C 150 120, 250 90, 330 110" fill="none" stroke="url(#g1)" stroke-width="3" stroke-dasharray="6 8"/><circle cx="70" cy="215" r="7" fill="#7fb8d6"/><circle cx="330" cy="110" r="9" fill="#3aa6a0"><animate attributeName="r" values="9;13;9" dur="2.4s" repeatCount="indefinite"/></circle><circle r="6" fill="#fff" stroke="#2880b0" stroke-width="2"><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".4 0 .2 1"><mpath href="#route"/></animateMotion></circle><text x="70" y="250" text-anchor="middle" font-size="17" fill="#1d4a57">大分</text><text x="330" y="80" text-anchor="middle" font-size="17" fill="#1d4a57">浜松</text><text x="200" y="285" text-anchor="middle" font-size="13" fill="#3d6470">2022</text></svg>`, chips: ["📍 浜松", "🏭 ものづくりの町"], body: ["大分から浜松へ移り、ものづくりの町で働きはじめた。"] }],
+  ["job", 0.64, 0.33, "メーカー系の社内 IT エンジニア", { sub: "仕事", media: `<svg viewBox="0 0 400 300" aria-label="現場と画面とデータがつながる図"><g fill="none" stroke="#2880b0" stroke-width="2.5"><rect x="40" y="95" width="90" height="110" rx="10"/><rect x="155" y="80" width="90" height="140" rx="10"/><rect x="270" y="95" width="90" height="110" rx="10"/></g><g fill="#2880b0" opacity=".25"><rect x="170" y="100" width="60" height="10" rx="5"/><rect x="170" y="120" width="40" height="10" rx="5"/><rect x="170" y="140" width="52" height="10" rx="5"/></g><g stroke="#3aa6a0" stroke-width="3" stroke-dasharray="4 8"><line x1="130" y1="150" x2="155" y2="150"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.2s" repeatCount="indefinite"/></line><line x1="245" y1="150" x2="270" y2="150"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.2s" repeatCount="indefinite"/></line></g><text x="85" y="235" text-anchor="middle" font-size="15" fill="#1d4a57">現場</text><text x="200" y="250" text-anchor="middle" font-size="15" fill="#1d4a57">業務システム</text><text x="315" y="235" text-anchor="middle" font-size="15" fill="#1d4a57">データ</text></svg>`, chips: ["🖥 業務システム", "🔧 社内の道具づくり"], body: ["メーカーの中で、現場の人が毎日使う業務システムをつくっている。"] }],
+  ["work", 0.66, 0.60, "庭", { sub: "2026 —", media: '<div class="fade"><img src="media/garden-008.jpg" alt="庭 008 の版"><img src="media/garden-015.jpg" alt="庭 015 の版"></div>', chips: ["🌱 毎日変わる", "🤖 生成 AI", "🔊 音"], body: ["作者の毎日を材料に、AI が 1 日 2 回コードごと書き換える作品。"], link: ["いまの版を見る", "https://gokipon.github.io/garden/"] }],
+  ["work", 0.30, 0.70, "浜松の夜空、工事中。", { sub: "2026 ／ 地域のフェスのブース内の展示", media: '<div class="fade"><img src="media/sky-booth.jpg" alt="会場のブースと来場者"><img class="fit" src="media/sky-sign.jpg" alt="会場の看板「工事中につき 全星通行止 100 光年先」"></div>', chips: ["📱 iPad を空にかざす", "✨ みんなで共有", "🪧 看板と天窓も"], body: ["iPad を空にかざして見えない星を探し、自分だけの星座をつくって、その場の人たちと共有する参加型の展示。"] }],
+  ["work", 0.62, 0.82, "ぽっちゃん", { sub: "2026 — ／ 自分のための相棒 AI", media: `<svg class="po" viewBox="0 0 400 300" role="img" aria-label="相棒の雫、ぽっちゃん（タップすると鳴る）"><defs><radialGradient id="pbody" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b9f1e6"/><stop offset=".55" stop-color="#5fcdbb"/><stop offset="1" stop-color="#2f9f93"/></radialGradient></defs><rect width="400" height="300" fill="#e3f2f4"/><circle cx="200" cy="150" r="40" fill="none" stroke="#3aa6a0" stroke-width="2"><animate attributeName="r" values="40;140" dur="3s" begin="0s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="3s" begin="0s" repeatCount="indefinite"/></circle><circle cx="200" cy="150" r="40" fill="none" stroke="#3aa6a0" stroke-width="2"><animate attributeName="r" values="40;140" dur="3s" begin="1s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="3s" begin="1s" repeatCount="indefinite"/></circle><circle cx="200" cy="150" r="40" fill="none" stroke="#3aa6a0" stroke-width="2"><animate attributeName="r" values="40;140" dur="3s" begin="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="3s" begin="2s" repeatCount="indefinite"/></circle><ellipse cx="200" cy="232" rx="34" ry="5" fill="#2c5866" opacity=".15"><animate attributeName="rx" values="34;28;34" dur="2.4s" repeatCount="indefinite"/></ellipse><g class="po-body"><animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="2.4s" repeatCount="indefinite"/><rect x="186" y="200" width="5" height="26" rx="2.5" fill="url(#pbody)"><animateTransform attributeName="transform" type="rotate" values="0 188 200;-6 188 200;0 188 200" dur="0.90s" repeatCount="indefinite"/></rect><rect x="195" y="200" width="5" height="26" rx="2.5" fill="url(#pbody)"><animateTransform attributeName="transform" type="rotate" values="0 197 200;6 197 200;0 197 200" dur="1.03s" repeatCount="indefinite"/></rect><rect x="204" y="200" width="5" height="26" rx="2.5" fill="url(#pbody)"><animateTransform attributeName="transform" type="rotate" values="0 206 200;-6 206 200;0 206 200" dur="1.16s" repeatCount="indefinite"/></rect><rect x="213" y="200" width="5" height="26" rx="2.5" fill="url(#pbody)"><animateTransform attributeName="transform" type="rotate" values="0 215 200;6 215 200;0 215 200" dur="1.29s" repeatCount="indefinite"/></rect><path d="M200 70 C 214 96, 244 132, 244 164 A 44 44 0 0 1 156 164 C 156 132, 186 96, 200 70 Z" fill="url(#pbody)"/><ellipse cx="184" cy="130" rx="7" ry="12" fill="#fff" opacity=".55"/><g fill="#173c44"><ellipse cx="190" cy="166" rx="4.5" ry="5.5"><animate attributeName="ry" values="5.5;5.5;.6;5.5" keyTimes="0;.92;.96;1" dur="4s" repeatCount="indefinite"/></ellipse><ellipse cx="210" cy="166" rx="4.5" ry="5.5"><animate attributeName="ry" values="5.5;5.5;.6;5.5" keyTimes="0;.92;.96;1" dur="4s" repeatCount="indefinite"/></ellipse></g></g></svg>`, chips: ["🎙 声", "🕶 スマートグラス", "🏠 家の中の AI"], body: ["話しかけると、予定・体・天気をひとまとめにして、要るときだけ知らせてくれる相棒。"] }],
+];
+const card = document.getElementById("card");
+function openCard(n, e) {
+  const [, , , title, d] = WORDS[n];
+  card.style.setProperty("--x", (e.clientX / innerWidth * 100) + "%"); card.style.setProperty("--y", (e.clientY / innerHeight * 100) + "%");
+  card.querySelector(".in").innerHTML = `${d.media ? `<div class="media">${d.media}</div>` : ""}<div class="head"><h3>${title}</h3><div class="sub">${d.sub}</div></div>${d.chips ? `<div class="chips">${d.chips.map((c) => `<span>${c}</span>`).join("")}</div>` : ""}<div class="body">${d.body.map((b) => `<p>${b}</p>`).join("")}</div>${d.link ? `<a class="go" href="${d.link[1]}">${d.link[0]}</a>` : ""}`;
+  card.classList.add("open");
+  const po = card.querySelector("svg.po");
+  if (po) po.onclick = () => { po.classList.remove("hop"); void po.offsetWidth; po.classList.add("hop"); chirp(); };
+}
+// 「ぽ」: 短く高い音が少し下がる。鳴るのは触ったときだけ
+let ac;
+function chirp() {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime;
+  o.type = "sine"; o.frequency.setValueAtTime(760, t); o.frequency.exponentialRampToValueAtTime(430, t + 0.14);
+  v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.18, t + 0.015); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+  o.connect(v).connect(ac.destination); o.start(t); o.stop(t + 0.25);
+}
+const MINI = '<span class="mini" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4 C 23 10, 31 17, 31 24 A 11 11 0 0 1 9 24 C 9 17, 17 10, 20 4 Z" fill="#5fcdbb"/><g fill="#5fcdbb"><rect x="15" y="33" width="2" height="5" rx="1"/><rect x="19" y="33" width="2" height="5" rx="1"/><rect x="23" y="33" width="2" height="5" rx="1"/></g><g fill="#173c44"><circle cx="17.5" cy="25" r="1.4"/><circle cx="22.5" cy="25" r="1.4"/></g></svg></span>';
+card.querySelector(".x").onclick = () => { card.classList.remove("open"); setTimeout(keepLift, 50); };
+const els = WORDS.map(([cls, x, y, html], n) => { const e = document.createElement("div"); e.className = `w ${cls}`; e.innerHTML = html + (html === "ぽっちゃん" ? MINI : ""); e.style.left = x * 100 + "vw"; e.style.top = y * 100 + "dvh"; e.onclick = (ev) => { if (e.classList.contains("on")) openCard(n, ev); }; document.body.appendChild(e); return e; });
 
-                <!-- Note -->
-                <div class="activity-card" onclick="openLink('https://note.com/donpontyaka')">
-                    <div class="activity-header">
-                        <div class="activity-icon note-icon">📖</div>
-                        <div>
-                            <div class="activity-title">Note</div>
-                            <div class="activity-subtitle">私生活・日々</div>
-                        </div>
-                    </div>
-                    <div class="activity-content">
-                        日常の中で感じたこと、体験したこと。私生活と創作活動のある瞬間を記録。
-                    </div>
-                    <div class="last-updated">気まぐれに更新</div>
-                </div>
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+const off = document.createElement("canvas"), og = off.getContext("2d");
+let W, H, VH, GW, GH, img; const LIFT = 96;  // 上に送る分（CSS の --lift と同じ）
+function size() { W = innerWidth; VH = innerHeight; H = cv.clientHeight || VH; cv.width = W * devicePixelRatio; cv.height = H * devicePixelRatio; GW = 120; GH = Math.round(GW * H / W); off.width = GW; off.height = GH; img = og.createImageData(GW, GH); }
+size(); addEventListener("resize", size);
 
-                <!-- X -->
-                <div class="activity-card" onclick="openLink('https://x.com/donpontyaka')">
-                    <div class="activity-header">
-                        <div class="activity-icon x-icon">💭</div>
-                        <div>
-                            <div class="activity-title">X</div>
-                            <div class="activity-subtitle">瞬間・思考</div>
-                        </div>
-                    </div>
-                    <div class="activity-content">
-                        リアルタイムな思考の断片。開発中のひらめき、音楽制作のメモ、日常の小さな発見。
-                    </div>
-                    <div class="last-updated">随時更新</div>
-                </div>
-            </div>
-        </section>
+let tick = 0;
+// 少し送った位置を保つ。iPhone ではカードの中のスクロールが外へ伝わる・時計の帯を触ると上に戻る・帯の伸び縮みで位置がずれる
+const keepLift = () => { if (Math.abs(scrollY - LIFT) > 1) scrollTo({ top: LIFT, behavior: "smooth" }); };
+let liftT;
+addEventListener("load", () => setTimeout(() => scrollTo(0, LIFT), 50));
+addEventListener("pageshow", () => setTimeout(keepLift, 50));
+addEventListener("resize", () => setTimeout(keepLift, 200));
+addEventListener("scroll", () => { clearTimeout(liftT); liftT = setTimeout(keepLift, 180); }, { passive: true });
+function frame(ms) {
+  const t = ms / 1000, asp = W / VH;
+  if (aim) { V.mx += (aim[0] - V.mx) * 0.08; V.my += (aim[1] - V.my) * 0.08; }
+  V.w = 0.6 + speed * 3; speed *= 0.95;
+  const d = img.data;
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const m = Math.pow(Math.max(0, M(i / GW, (j / GH * H - LIFT) / VH, t, asp)), PAL.gamma) * PAL.amt, o = (j * GW + i) * 4;
+    const h = 0.5 + 0.5 * Math.sin(6 * m + (i + j) / GW);  // 濃いところほど青と緑のあいだで揺れる
+    for (let c = 0; c < 3; c++) d[o + c] = PAL.bg[c] + ((PAL.ink[c] * h + PAL.ink2[c] * (1 - h)) - PAL.bg[c]) * m;
+    d[o + 3] = 255;
+  }
+  og.putImageData(img, 0, 0);
+  // 画面の上と下の帯（時計・操作の所）は Safari がページの地の色で塗る。場の端の色を地に写して、波の続きに見せる
+  if (++tick % 20 === 0) { const edge = (row) => { let r = 0, gg = 0, b = 0; for (let i = 0; i < GW; i++) { const o = (row * GW + i) * 4; r += d[o]; gg += d[o + 1]; b += d[o + 2]; } return `rgb(${r / GW | 0},${gg / GW | 0},${b / GW | 0})`; };
+    document.documentElement.style.backgroundColor = edge(0); document.body.style.backgroundColor = edge(GH - 1); }
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.drawImage(off, 0, 0, cv.width, cv.height);
+  const reveal = q.has("reveal") ? 1 : Math.min(1, Math.max(0, (t - (touched ? 0.5 : 4)) / 5));
+  if (reveal > 0.6) { document.getElementById("name").style.opacity = 1; document.getElementById("sns").style.opacity = 1; }
+  WORDS.forEach(([, x, y], n) => { const v = reveal * Math.min(1, Math.max(0, (M(x, y, t, asp) - 0.05) / 0.3)); els[n].style.opacity = v.toFixed(2); els[n].classList.toggle("on", v > 0.35); });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 
-        <!-- プロジェクトセクション削除 -->
+let last = null;
+cv.addEventListener("pointerdown", () => { touched = true; });
+cv.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.buttons) { const p = [e.clientX / W, e.clientY / VH]; if (last) speed = Math.min(1, speed + Math.hypot(p[0] - last[0], p[1] - last[1]) * 2); last = p; aim = p; } });
+cv.addEventListener("pointerup", () => { last = null; });
 
-        <!-- フッター -->
-        <footer class="footer">
-            <p>ただ存在し、静かに成長していく。</p>
-        </footer>
-
-        <!-- 音のコントロール -->
-        <div class="audio-control" onclick="toggleAmbientSound()">
-            ◦ 環境音
-        </div>
-    </div>
-
-    <script>
-        // 自然の粒子アニメーション
-        function createParticles() {
-            const particlesContainer = document.getElementById('particles');
-            const particleCount = 8;
-
-            for (let i = 0; i < particleCount; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                
-                // ランダムな位置と遅延
-                particle.style.left = Math.random() * 100 + '%';
-                particle.style.animationDelay = Math.random() * 25 + 's';
-                particle.style.animationDuration = (20 + Math.random() * 15) + 's';
-                
-                particlesContainer.appendChild(particle);
-            }
-        }
-
-        // 風のような（視覚的表現）
-        function addAmbientEffects() {
-            const cards = document.querySelectorAll('.activity-card');
-            
-            cards.forEach((card, index) => {
-                // 微細な揺らぎアニメーション
-                setInterval(() => {
-                    const intensity = 0.98 + Math.random() * 0.04;
-                    card.style.filter = `brightness(${intensity}) contrast(${0.98 + Math.random() * 0.04})`;
-                    
-                    setTimeout(() => {
-                        card.style.filter = 'brightness(1) contrast(1)';
-                    }, 50 + Math.random() * 100);
-                }, 4000 + Math.random() * 8000);
-            });
-        }
-
-        // リンクを開く関数
-        function openLink(url) {
-            window.open(url, '_blank', 'noopener,noreferrer');
-        }
-
-        // 音のコントロール
-        let ambientSoundEnabled = false;
-        let ambientAudio = null;
-        
-        function toggleAmbientSound() {
-            const audioControl = document.querySelector('.audio-control');
-            const ripples = document.querySelectorAll('.sound-ripple');
-            
-            ambientSoundEnabled = !ambientSoundEnabled;
-            
-            if (ambientSoundEnabled) {
-                audioControl.textContent = '● 環境音';
-                audioControl.style.color = '#333';
-                
-                // 波紋エフェクトを活性化
-                ripples.forEach(ripple => {
-                    ripple.style.display = 'block';
-                });
-                
-                console.log('環境音を再生開始');
-                // 音声ファイルを再生
-                if (!ambientAudio) {
-                    ambientAudio = new Audio('assets/250504-211232.WAV');
-                    ambientAudio.loop = true;
-                    ambientAudio.volume = 0.7;
-                    
-                    // ループが途切れた場合の対策
-                    ambientAudio.addEventListener('ended', function() {
-                        if (ambientSoundEnabled) {
-                            ambientAudio.currentTime = 0;
-                            ambientAudio.play();
-                        }
-                    });
-                }
-                ambientAudio.play().catch(e => console.log('Audio play failed:', e));
-                
-            } else {
-                audioControl.textContent = '◦ 環境音';
-                audioControl.style.color = '#666';
-                
-                // 波紋エフェクトを非活性化
-                ripples.forEach(ripple => {
-                    ripple.style.display = 'none';
-                });
-                
-                console.log('環境音を停止');
-                // 音声を停止
-                if (ambientAudio) {
-                    ambientAudio.pause();
-                    ambientAudio.currentTime = 0;
-                }
-            }
-        }
-
-        // 初期化
-        document.addEventListener('DOMContentLoaded', () => {
-            createParticles();
-            setTimeout(addAmbientEffects, 3000);
-            
-            // 波紋エフェクトを初期は非表示
-            const ripples = document.querySelectorAll('.sound-ripple');
-            ripples.forEach(ripple => {
-                ripple.style.display = 'none';
-            });
-        });
-
-        // スムーズスクロール
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            });
-        });
-    </script>
+if (q.has("why")) document.getElementById("why").textContent =
+  `見る人: ${Math.floor(hour)}時・${({ biz: "仕事", card: "名刺", x: "X", youtube: "YouTube", instagram: "Instagram", direct: "直接" })[from] || from}（文脈 ${ctx}）・${visits}回目・${touch ? "指" : "マウス"}\n作者: ${author.pulse > 0.5 ? "起きている" : "静か"}・余裕 ${author.calm}・元気 ${author.energy}`;
+</script>
 </body>
 </html>
